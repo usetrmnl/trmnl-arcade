@@ -1,0 +1,57 @@
+<div class="view view--full">
+  {% if phase == 'lobby' %}
+    <div class="layout layout--col gap--large">
+      <span class="title">SCAN TO PLAY</span>
+      <span class="label label--gray-out">Snakes and Ladders</span>
+      <div class="grid grid--cols-2">
+        {%- comment -%} iterate the hash, not seats_open — its keys are strings, its entries ints {%- endcomment -%}
+        {% for entry in join_urls %}
+          <div class="item">
+            <div class="label">PLAYER {{ entry[0] }}</div>
+            {{ entry[1] | qr_code: 8 }}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% else %}
+    <div class="layout layout--row gap--large" style="justify-content:flex-start;align-items:center">
+      {%- comment -%} .layout--col is flex:0 1 auto and collapses to 0 beside a table; both need explicit bases {%- endcomment -%}
+      <table class="table" style="flex:0 0 400px;table-layout:fixed;border-collapse:collapse">
+        {% for row in board.cells %}
+          <tr>
+            {% for cell in row %}
+              {%- assign shaded = forloop.index0 | plus: forloop.parentloop.index0 | modulo: 2 -%}
+              <td style="height:36px;width:36px;text-align:center;vertical-align:middle;padding:0{% if shaded == 1 %};background:#d0d0d0{% endif %}">
+                {% if cell.p1 or cell.p2 %}
+                  <div style="font-size:16px;font-weight:700;line-height:1">
+                    {% if cell.p1 and cell.p2 %}1+2{% elsif cell.p1 %}1{% else %}2{% endif %}
+                  </div>
+                  <div style="font-size:9px;line-height:1">{{ cell.square }}</div>
+                {% else %}
+                  <div style="font-size:11px;line-height:1.1">{{ cell.square }}</div>
+                  {% if cell.mark == 'ladder' %}
+                    <div style="font-size:9px;line-height:1">L{{ cell.dest }}</div>
+                  {% elsif cell.mark == 'snake' %}
+                    <div style="font-size:9px;line-height:1">S{{ cell.dest }}</div>
+                  {% endif %}
+                {% endif %}
+              </td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </table>
+      <div class="layout layout--col gap--medium" style="flex:1 1 auto;min-width:0">
+        {% if phase == 'over' %}
+          <span class="title">{{ result }}</span>
+          <div class="label">PLAY AGAIN</div>
+          {{ play_again_url | qr_code: 6 }}
+        {% else %}
+          <span class="title">{{ board.turn_name }} to roll</span>
+          {% if board.caption %}<span class="label">{{ board.caption }}</span>{% endif %}
+          {% if board.last_move %}<span class="label">Last: {{ board.last_move }}</span>{% endif %}
+          <span class="label label--gray-out">L climbs · S slides</span>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+</div>

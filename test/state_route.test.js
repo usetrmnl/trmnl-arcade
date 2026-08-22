@@ -54,4 +54,10 @@ describe('GET /s/:game/:key.json', () => {
   it('404s an unknown game', async () => {
     expect((await get('/s/parcheesi/A1B2C3.json', memoryKv())).status).toBe(404)
   })
+
+  it('creates a lobby for snakes-and-ladders', async () => {
+    const body = await (await get('/s/snakes-and-ladders/A1B2C3.json', memoryKv())).json()
+
+    expect(body.phase).toBe('lobby')
+  })
 })
