@@ -1,0 +1,16 @@
+---
+name: Arcade Snakes & Ladders
+description: Roll, climb, and slide
+strategy: polling
+polling_verb: GET
+polling_url: https://{{ arcade_host }}/s/snakes-and-ladders/{{ trmnl.device.friendly_id }}.json
+refresh_interval: 15
+no_screen_padding: 'no'
+dark_mode: 'no'
+custom_fields:
+- keyname: arcade_host
+  field_type: string
+  name: Arcade Host
+  default: arcade.trmnl.com
+  help_text: Leave as-is to use the TRMNL-hosted arcade. Point it at your own Worker
+    to run your own games.

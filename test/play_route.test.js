@@ -116,6 +116,18 @@ describe('POST /p/:nonce/:seat/:token', () => {
   })
 })
 
+describe('POST /p/:nonce/:seat/:token snakes-and-ladders', () => {
+  it('records a die roll on the shared board', async () => {
+    const kv = memoryKv()
+    const nonce = await lobby(kv, 'snakes-and-ladders')
+    const token = await claim(kv, nonce, 1)
+    await claim(kv, nonce, 2)
+    await move(kv, nonce, 1, token, 'roll')
+
+    expect((await (await call('/s/snakes-and-ladders/A1B2C3.json', kv)).json()).board.last_move).toMatch(/rolled [1-6]/)
+  })
+})
+
 describe('GET /p/:nonce/:seat/:token', () => {
   it('shows a battleship player their own fleet and no other', async () => {
     const kv = memoryKv()

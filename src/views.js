@@ -22,8 +22,11 @@ const PIECE_GLYPHS = {
   bp: '♟', bn: '♞', bb: '♝', br: '♜', bq: '♛', bk: '♚'
 }
 
-const grid = (rows) =>
-  `<table>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escape(Object.hasOwn(PIECE_GLYPHS, cell) ? PIECE_GLYPHS[cell] : cell)}</td>`).join('')}</tr>`).join('')}</table>`
+const grid = (rows) => {
+  const wide = rows[0] && rows[0].length >= 10
+  const td = wide ? ' style="width:2.4rem;height:2.4rem;font-size:11px;line-height:1.1"' : ''
+  return `<table>${rows.map((row) => `<tr>${row.map((cell) => `<td${td}>${escape(Object.hasOwn(PIECE_GLYPHS, cell) ? PIECE_GLYPHS[cell] : cell)}</td>`).join('')}</tr>`).join('')}</table>`
+}
 
 export function seatPicker(record, origin) {
   const seats = Object.keys(record.seats)
@@ -60,6 +63,9 @@ export function playerPage(record, seat, token, rules, error) {
     <p>You are ${escape(view ? view.you : `seat ${seat}`)}. Bookmark this page — the address is your seat.</p>
     ${error ? `<p class="error">${escape(error)}</p>` : ''}
     ${record.state && record.state.result ? `<p><strong>${escape(record.state.result)}</strong></p>` : ''}
+    ${view && view.caption ? `<p>${escape(view.caption)}</p>` : ''}
+    ${view && view.last_move ? `<p>Last: ${escape(view.last_move)}</p>` : ''}
+    ${view && view.turn_name && record.phase === 'playing' && !record.state.result ? `<p>${escape(view.turn_name)} to play</p>` : ''}
     ${board}
     ${form}`)
 }
